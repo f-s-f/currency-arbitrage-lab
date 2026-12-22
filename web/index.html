@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="arbitrage-runtime" content="static">
+  <meta name="description" content="在有向汇率图中检索简单闭环，用分层 DAG 计算步数与手续费约束下的最优回程。">
+  <title>套汇检测工作台</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-row">
+      <h1 class="brand">
+        <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path d="M7 25 17 7 29 25H7Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="17" cy="7" r="4" fill="currentColor"/><circle cx="29" cy="25" r="4" fill="currentColor"/>
+          <circle cx="7" cy="25" r="4" fill="currentColor"/><path d="m22 13 3 5-6-1" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        套汇工作台
+      </h1>
+      <nav aria-label="工作台导航">
+        <a href="#network">汇率关系网</a>
+        <a href="#detection" id="detection-link">检测与收益</a>
+        <a href="#editor" id="editor-link">修改汇率</a>
+        <a href="#edges">汇率列表</a>
+      </nav>
+      <span class="runtime-tag" id="runtime-tag">网页预览</span>
+      <div class="intro-actions">
+        <button type="button" id="import-file-button">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V2m0 0L6 6m4-4 4 4M3 12v5h14v-5"/></svg>导入数据
+        </button>
+        <input type="file" id="import-file" accept=".txt,text/plain" multiple hidden>
+        <button type="button" id="download">导出数据</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell" id="workspace">
+    <div id="lab-links" hidden><a href="/lab">返回汇环实验室</a><button type="button" id="lab-send">将当前图带入实验室</button><span id="lab-message" role="status"></span></div>
+    <div id="runtime-notice" class="notice" role="status" hidden></div>
+    <section id="batch-status" class="batch-status" aria-label="批量导入记录" hidden>
+      <div id="batch-message" role="status"></div>
+      <div class="batch-actions">
+        <button id="keep-import" type="button" hidden>保存为草稿</button>
+        <button id="clear-imports" type="button" hidden>清理导入列表</button>
+        <button id="close-batch" type="button" aria-label="收起导入记录">收起</button>
+      </div>
+    </section>
+    <section class="simulation-picker" aria-label="按套汇方法切换模拟图">
+      <div class="method-heading"><h2>套汇方法模拟</h2><span>教学报价 · 点击切换并计算</span></div>
+      <div id="method-buttons" class="method-buttons"></div>
+    </section>
+    <div class="workspace-grid">
+      <section class="panel graph-panel" id="network" aria-labelledby="graph-title">
+        <div class="panel-head graph-head">
+          <div>
+            <h2 id="graph-title">汇率关系网</h2>
+            <p id="graph-count" role="status">正在加载报价…</p>
+          </div>
+          <label class="field-inline" for="sample">
+            <span>数据来源</span>
+            <select id="sample" aria-label="数据来源">
+              <optgroup id="simulation-options" label="方法模拟 · 两组报价"></optgroup>
+              <optgroup id="example-options" label="示例与基准"></optgroup>
+              <optgroup id="classroom-options" label="课堂实验 · 6 组"></optgroup>
+              <option value="custom">自定义草稿</option>
+              <option value="reference_rates" id="reference-option">联网参考汇率</option>
+              <optgroup id="imported-datasets" label="本次导入的数据集" hidden></optgroup>
+            </select>
+          </label>
+        </div>
+        <p class="source-error" id="source-error" role="status" hidden></p>
+        <div class="reference-bar" id="reference-bar" hidden>
+          <div class="reference-meta">
+            <span id="reference-status" class="reference-status" role="status">等待同步</span>
+            <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener">欧洲央行参考汇率</a>
+            <span>数据日期 <time id="reference-date">—</time></span>
+            <span>同步时间（北京） <time id="reference-sync">—</time></span>
+          </div>
+          <button id="reference-refresh" type="button">检查更新</button>
+          <p class="reference-note">同日参考数据折算，每分钟检查一次。仅供观察，不作为可成交报价或盈利证明。</p>
+        </div>
+        <div id="simulation-bar" class="simulation-bar" hidden>
+          <div class="quote-options" role="group" aria-label="切换模拟条件">
+            <button type="button" id="quote-base"></button>
+            <button type="button" id="quote-control"></button>
+          </div>
+          <span id="quote-change" role="status"></span>
+        </div>
+        <figure class="graph-figure">
+          <div class="graph-viewport">
+            <canvas id="graph" role="img" aria-label="有向汇率关系网。可用聚焦币种选择框查看连接，完整汇率见汇率列表。"></canvas>
+            <div class="graph-empty" id="graph-empty" hidden>添加币种或导入草稿以查看有向图。</div>
+          </div>
+          <figcaption>
+            <div class="graph-tools">
+              <label class="graph-focus" for="focus-currency">聚焦币种
+                <select id="focus-currency"><option value="">全部币种</option></select>
+              </label>
+              <span id="focus-summary" role="status" hidden></span>
+              <div class="graph-controls" aria-label="图视图控制">
+                <button id="zoom-out" type="button" aria-label="缩小">−</button>
+                <button id="zoom-in" type="button" aria-label="放大">+</button>
+                <button id="zoom-reset" type="button">适配画布</button>
+              </div>
+            </div>
+            <div class="graph-legend">
+              <span><i class="legend-node"></i><span id="legend-node-label">币种</span></span>
+              <span><i class="legend-edge"></i><span id="legend-edge-label">兑换方向</span></span>
+              <span id="cycle-legend"><i class="legend-cycle"></i>已复核闭环</span>
+              <span id="reference-legend" hidden><i class="legend-rate-up"></i>升 <i class="legend-rate-down"></i>降</span>
+              <span class="graph-hint" id="graph-hint">点击聚焦 · 拖动调整 · Ctrl + 滚轮缩放</span>
+            </div>
+          </figcaption>
+        </figure>
+        <div id="method-preview" class="method-preview" hidden>
+          <div><span id="preview-assumptions"></span><p id="preview-path"></p></div>
+          <div><span>示范单圈</span><strong id="preview-change"></strong></div>
+        </div>
+        <aside class="sample-note" id="sample-note" hidden>
+          <div><span id="sample-note-title">示例说明</span><p id="sample-expectation"></p></div>
+          <div id="sample-cases" aria-label="课堂参数预设" hidden></div>
+        </aside>
+      </section>
+
+      <section class="panel run-panel" id="detection" aria-labelledby="run-title">
+        <div class="panel-head">
+          <h2 id="run-title">检测与收益</h2>
+          <div class="output-actions">
+            <button id="export-figure" type="button" class="text-action" hidden>保存结果图</button>
+            <button id="export-result" type="button" class="text-action" hidden>导出计算记录</button>
+          </div>
+        </div>
+        <div class="run-body">
+          <p id="output-message" role="status" hidden></p>
+          <form id="run-form">
+            <div class="run-fields">
+              <label id="dag-options" for="dag-start"><span id="start-label">起点币种</span><select id="dag-start"></select></label>
+              <label for="amount">初始金额<input id="amount" name="amount" inputmode="decimal" value="100" required></label>
+            </div>
+            <details class="advanced-options" id="advanced">
+              <summary>更多计算选项<span id="parameter-summary"></span></summary>
+              <label for="solver">求解方法
+                <select id="solver"><option value="dag">分层 DAG（限步最优）</option><option value="analyze">Bellman–Ford（对照）</option></select>
+              </label>
+              <div id="dag-limits" class="dag-pair">
+                <label><span id="limit-label">最多兑换次数</span><input id="dag-steps" type="number" min="1" max="100" step="1" placeholder="默认币种数"></label>
+                <label>每笔手续费（%）<input id="dag-fee" type="number" min="0" max="99.99999999999999" step="any" value="0" required></label>
+              </div>
+              <p class="field-note" id="method-note"></p>
+            </details>
+            <div class="run-actions">
+              <button id="analyze" type="submit" class="primary">运行检测</button>
+              <button id="search-routes" type="button">检索不同套汇路线</button>
+            </div>
+            <p class="field-note" id="search-note">运行检测可重复绕圈。检索只列简单闭环，最多显示 30 条。</p>
+          </form>
+          <div class="run-result" id="run-result" role="status" aria-live="polite"></div>
+          <section id="route-results" class="route-results" aria-label="套汇路线检索结果" hidden></section>
+          <details class="advanced-options diagnostics">
+            <summary>数据检查工具</summary>
+            <div class="run-secondary">
+              <button id="parse" type="button">解析 TXT</button>
+              <button id="validate" type="button">校验结构</button>
+              <button id="weights" type="button">查看权重</button>
+            </div>
+            <p id="diagnostic-result" class="field-note" role="status"></p>
+          </details>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel editor-panel" id="editor" aria-labelledby="editor-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="editor-title">修改汇率</h2>
+          <p>只更新选中方向。编辑会生成本机草稿，导入列表仅在本页有效。</p>
+        </div>
+        <div class="intro-actions">
+          <button id="show-imports" type="button" hidden>导入记录</button>
+          <button id="undo-removal" type="button" hidden>撤销上次编辑</button>
+        </div>
+      </div>
+      <div class="editor-forms">
+        <form id="rate-form">
+          <div class="rate-inputs">
+            <label for="from">起点币种<select id="from" required></select></label>
+            <label for="to">终点币种<select id="to" required></select></label>
+            <label for="rate">汇率<input id="rate" required inputmode="decimal" placeholder="如 0.7"></label>
+          </div>
+          <button type="submit">设置汇率</button>
+        </form>
+      </div>
+      <details class="manage-options">
+        <summary>币种管理与原始文本</summary>
+        <button id="clear-graph" type="button">新建空图</button>
+        <form id="currency-form">
+          <label for="currency">币种名称</label>
+          <div class="form-row">
+            <input id="currency" required placeholder="如 JPY" autocomplete="off">
+            <button type="submit">添加币种</button>
+          </div>
+        </form>
+      <form class="currency-tools" id="remove-currency-form">
+        <label for="remove-currency">待删除币种</label>
+        <select id="remove-currency" required aria-describedby="remove-currency-note"></select>
+        <button id="remove-currency-button" type="submit">删除币种</button>
+        <span id="remove-currency-note">关联兑换边会一并删除。</span>
+      </form>
+      <form id="rename-form" class="currency-tools">
+        <label for="rename-from">币种改名</label><select id="rename-from" required></select>
+        <input id="rename-to" required aria-label="新币种名称" placeholder="新名称"><button>保存名称</button>
+      </form>
+      <details class="draft-details">
+        <summary>查看或编辑图文本</summary>
+        <label for="draft">首行是币种数和兑换边数，然后列出币种名，最后每行填写起点、终点和汇率。</label>
+        <textarea id="draft" spellcheck="false" rows="7"></textarea>
+        <div class="draft-actions">
+          <button id="apply-draft" type="button">应用文本</button>
+          <button id="discard-draft" type="button" hidden>撤销文本修改</button>
+          <span id="draft-dirty" hidden>文本有未应用的修改</span>
+        </div>
+      </details>
+      </details>
+      <p class="field-note" id="storage-notice" role="status" hidden></p>
+      <p class="editor-message" id="editor-message" role="status"></p>
+    </section>
+
+    <section class="panel table-panel" id="edges" aria-labelledby="edges-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="edges-title" tabindex="-1">汇率列表</h2>
+          <p id="edges-caption">从图草稿读取的单向汇率。</p>
+        </div>
+        <div class="pagination" aria-label="兑换边分页">
+          <button id="previous" type="button" aria-label="上一页">‹</button>
+          <span id="page-count">1 / 1</span>
+          <button id="next" type="button" aria-label="下一页">›</button>
+        </div>
+      </div>
+      <div class="edge-tools">
+        <label>查询币种<input id="edge-search" type="search" placeholder="输入起点或终点名称"></label>
+        <label>排序<select id="edge-sort"><option value="">录入顺序</option><option value="from">起点名称升序</option><option value="to">终点名称升序</option></select></label>
+        <button type="button" id="cycle-only" aria-pressed="false" hidden>仅看当前路线</button>
+        <span id="edge-stats" role="status"></span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">起点</th>
+              <th scope="col">终点</th>
+              <th scope="col" id="rate-heading">汇率</th>
+              <th scope="col" id="edge-kind" hidden>环节</th>
+              <th scope="col" id="weight-head" hidden>−ln(汇率)</th>
+              <th scope="col" id="edge-action-head">操作</th>
+            </tr>
+          </thead>
+          <tbody id="edge-rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <footer class="footer">合成样例用于课堂实验。收益按各自起点币种计算，未计入滑点、点差或其他交易限制。</footer>
+  </main>
+</body>
+</html>

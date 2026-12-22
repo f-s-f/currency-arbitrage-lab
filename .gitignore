@@ -1,0 +1,12 @@
+/build/
+/benchmarks/__pycache__/
+/out/
+/arbitrage
+*.exe
+*.o
+*.obj
+*.pdb
+*.ilk
+/.vs/
+/.vscode/
+/.idea/
