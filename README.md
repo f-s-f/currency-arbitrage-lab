@@ -2,13 +2,17 @@
 
 从 1 美元出发，经过英镑和法郎再换回美元，能拿回多少钱？用分层有向无环图求解限步兑换路径，逐笔观察汇率、手续费和兑换次数怎样影响收益。
 
-[下载 Windows x64 便携版](https://github.com/f-s-f/currency-arbitrage-lab/releases/latest/download/Currency-Arbitrage-Lab-Windows-x64.zip) · [查看手续费演示视频](./手续费对照演示.mp4) · [原题数据](./data/profitable.txt)
+[下载 Windows x64 便携版](https://github.com/f-s-f/currency-arbitrage-lab/archive/refs/heads/main.zip) · [查看手续费演示视频](./手续费对照演示.mp4) · [原题数据](./data/profitable.txt)
 
 ![汇环实验室工作台](images/workbench.png)
 
 ## 快速开始
 
-Windows 用户下载上方便携版，完整解压后双击 **启动套汇工作台.cmd**。保持终端打开，浏览器会进入本机工作台。也可以双击 **命令行模式.cmd**。
+1. 下载上方 ZIP 并完整解压到较短的路径，例如 `D:\Lab`。
+2. 打开 `downloads`，双击 **Join.cmd**。脚本会合并 10 个分卷，校验 SHA-256 并解压到 `Portable`。无需另装 Node.js 或编译器。
+3. 在弹出的「套汇工作台」文件夹中双击 **启动套汇工作台.cmd**（或 `start.cmd`）。以后直接从这里启动。
+
+保持终端打开，浏览器会进入本机工作台。也可以双击 **命令行模式.cmd**。
 
 从源码运行需要 Node.js 18 或更高版本及支持 C++11 的 g++。在仓库根目录执行以下命令。
 
