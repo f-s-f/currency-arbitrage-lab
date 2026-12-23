@@ -8,10 +8,10 @@ function drawFilm(canvas, time, m) {
     W = 1600,
     H = 900,
     t = Math.min(time, duration),
-    mint = '#52f5d0',
-    peach = '#ffb87f',
-    soft = '#91a9c3',
-    white = '#f0f7ff';
+    mint = '#00856c',
+    peach = '#2a59cf',
+    soft = '#50678c',
+    white = '#172f56';
   const step = t < 2.5 ? 0 : Math.floor((t - 2.5) / 4) + 1,
     first = Math.max(0, Math.min(step, N) - 3),
     last = Math.min(N, first + 3);
@@ -69,14 +69,14 @@ function drawFilm(canvas, time, m) {
     c.fillRect(x - r, y - r, r * 2, r * 2);
   }
   let bg = c.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#071320');
-  bg.addColorStop(0.52, '#0b1b32');
-  bg.addColorStop(1, '#081323');
+  bg.addColorStop(0, '#fafdff');
+  bg.addColorStop(0.52, '#eff5ff');
+  bg.addColorStop(1, '#e2efff');
   c.fillStyle = bg;
   c.fillRect(0, 0, W, H);
-  glow(1280, 50, 720, '#006ca9');
-  glow(70, 280, 530, '#008e83');
-  for (let i = 0; i < 70; i++) for (let j = 0; j < 36; j++) dot(8 + 24 * i, 12 + j * 26, 1, '#b1daff15');
+  glow(1280, 50, 720, '#8fbeff');
+  glow(70, 280, 530, '#adcaff');
+  for (let i = 0; i < 70; i++) for (let j = 0; j < 36; j++) dot(8 + 24 * i, 12 + j * 26, 1, '#76a2e415');
   for (let i = 0; i < 12; i++) {
     c.beginPath();
     c.moveTo(910, -60);
@@ -93,7 +93,7 @@ function drawFilm(canvas, time, m) {
     1526,
     111,
     21,
-    '#b0cbe5',
+    '#415a81',
     500,
     'right',
   );
@@ -119,8 +119,8 @@ function drawFilm(canvas, time, m) {
       tone = lane ? peach : mint,
       values = lane ? net : base;
     let fill = c.createLinearGradient(68, y, 1532, y);
-    fill.addColorStop(0, lane ? '#262837' : '#0e3440');
-    fill.addColorStop(1, '#0c1c31');
+    fill.addColorStop(0, lane ? '#e9f1ff' : '#e5f7f6');
+    fill.addColorStop(1, '#ffffff');
     rect(68, y - 78, 1464, 207, 24, fill, tone + '42');
     label(lane ? '实验组 B' : '对照组 A', 102, y - 20, 23, tone, 650);
     label(
@@ -136,8 +136,8 @@ function drawFilm(canvas, time, m) {
         b = X[j] - 53,
         progress = ease((t - times[j]) / 2.3),
         end = a + (b - a) * progress;
-      stroke(a, y, b, y, '#25405a', 3);
-      for (let x = a + 7; x < b; x += 14) dot(x, y, 1.5, '#6783a5');
+      stroke(a, y, b, y, '#bdcde8', 3);
+      for (let x = a + 7; x < b; x += 14) dot(x, y, 1.5, '#8ca6cc');
       if (progress > 0) stroke(a, y, end, y, tone, 3);
       if (progress > 0 && progress < 1) {
         glow(end, y, 56, tone);
@@ -175,15 +175,15 @@ function drawFilm(canvas, time, m) {
         glow(x, y, 85 + 35 * pulse, tone);
         dot(x, y, 48 + 4 * pulse, tone + '0e', tone + '55', 1.5);
       }
-      dot(x, y, 39 + 4 * pulse, done ? tone : '#132941', done ? tone : '#36536e', 2);
-      label(symbols[i], x, y - 1, 42, done ? '#092332' : '#64849e', 700, 'center');
+      dot(x, y, 39 + 4 * pulse, done ? tone : '#f7faff', done ? tone : '#a8bfde', 2);
+      label(symbols[i], x, y - 1, 42, done ? '#ffffff' : '#6079a2', 700, 'center');
       let str = done ? price(values[i]) : '—';
       label(
         str + ' ' + cols[i],
         x,
         y + 83,
         done ? Math.min(29, 440 / (str.length + cols[i].length + 1)) : 24,
-        done ? white : '#6986a3',
+        done ? white : '#556e93',
         650,
         'center',
       );
@@ -222,11 +222,11 @@ function drawFilm(canvas, time, m) {
     c.globalAlpha = final;
     c.translate(0, 14 * (1 - final));
     label('不另扣费的收益率', 78, 720, 22, soft, 500);
-    label(pct(m.a.net), 78, 777, 42, m.a.net > 1e-10 ? mint : '#ff9583', 700);
-    stroke(411, 710, 411, 803, '#30415d', 2);
+    label(pct(m.a.net), 78, 777, 42, m.a.net > 1e-10 ? mint : '#c44b37', 700);
+    stroke(411, 710, 411, 803, '#b4c7e5', 2);
     label('扣费后的净收益率', 465, 720, 22, soft);
-    label(pct(m.b.net), 465, 777, 42, m.b.net > 1e-10 ? mint : '#ff9583', 700);
-    stroke(884, 710, 884, 803, '#30415d', 2);
+    label(pct(m.b.net), 465, 777, 42, m.b.net > 1e-10 ? mint : '#c44b37', 700);
+    stroke(884, 710, 884, 803, '#b4c7e5', 2);
     label('回程金额相差 ' + money(Math.abs(m.a.value - m.b.value), m.start), 940, 728, 31, white, 650);
     label(
       m.b.limit < -1e-10
@@ -240,7 +240,7 @@ function drawFilm(canvas, time, m) {
     );
     c.restore();
   }
-  rect(75, 850, 1450, 5, 3, '#263a51');
+  rect(75, 850, 1450, 5, 3, '#c4d6ed');
   rect(75, 850, Math.max(1, (1450 * t) / duration), 5, 3, mint);
   c.restore();
 }

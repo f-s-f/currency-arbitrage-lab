@@ -78,8 +78,8 @@ async function exportPNG() {
     const ctx = c.getContext('2d'),
       scale = Math.min(1660 / img.width, 810 / img.height);
     let bg = ctx.createLinearGradient(0, 0, 1800, 1180);
-    bg.addColorStop(0, '#123544');
-    bg.addColorStop(1, '#071527');
+    bg.addColorStop(0, '#ffffff');
+    bg.addColorStop(1, '#e9f2ff');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 1800, c.height);
     ctx.drawImage(
@@ -89,12 +89,12 @@ async function exportPNG() {
       img.width * scale,
       img.height * scale,
     );
-    function label(y, t, color = '#fffeff', size = 33) {
+    function label(y, t, color = '#1e3760', size = 33) {
       ctx.font = '600 ' + size + 'px "Microsoft YaHei"';
       ctx.fillStyle = color;
       ctx.fillText(t, 65, y, 1670);
     }
-    label(78, '汇环实验室    /    ' + g.title + '    ·    ' + methodsUI[g.method], '#6cf5ce', 46);
+    label(78, '汇环实验室    /    ' + g.title + '    ·    ' + methodsUI[g.method], '#2357c7', 46);
     label(
       139,
       '本金 ' +
@@ -110,7 +110,7 @@ async function exportPNG() {
         ' 个节点   ' +
         g.edges.length +
         ' 条边',
-      '#bdcfe3',
+      '#53698e',
     );
     if (result.path.length) segments.forEach((line, i) => label(1030 + i * 50, line));
     else label(1030, emptyHint());
@@ -118,7 +118,7 @@ async function exportPNG() {
       label(
         c.height - 134,
         sim.path + '　变动边 ' + sim.quote + '　固定一圈 ' + sim.change + '%（未另扣费）',
-        '#a5cee8',
+        '#3b577b',
         30,
       );
     label(
@@ -134,7 +134,7 @@ async function exportPNG() {
             '    收益 ' +
             sg(result.profit)
         : '未检出达标路线',
-      result.hasCandidate ? '#6cf5ce' : '#ffb090',
+      result.hasCandidate ? '#2357c7' : '#c44931',
       45,
     );
     const a = document.createElement('a');

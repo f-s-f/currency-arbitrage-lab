@@ -1,15 +1,15 @@
 import { layoutNetwork } from './network-layout.js';
 
 const colors = {
-    edge: '#7eacc9',
-    outgoing: '#68e6e1',
-    incoming: '#b4c4ff',
-    profit: '#92efa9',
-    rateUp: '#ffb386',
-    rateDown: '#91cfff',
-    node: '#143a4d',
-    border: '#80e3e2',
-    label: '#e8f7ff',
+    edge: '#6787b9',
+    outgoing: '#00836b',
+    incoming: '#594ed1',
+    profit: '#009271',
+    rateUp: '#ce482f',
+    rateDown: '#1c5abd',
+    node: '#f6faff',
+    border: '#7d9ed8',
+    label: '#1d3764',
 };
 
 const rateHighlightMs = 2200;
@@ -59,12 +59,12 @@ function drawRate(context, text, x, y, color, normal, occupied, bounds) {
         context.stroke();
     }
     occupied.push({ x, y, half, height: 11 });
-    context.fillStyle = '#0f1a29';
+    context.fillStyle = '#ffffff';
     context.beginPath();
     context.roundRect(x - half, y - 11, half * 2, 22, 6);
     context.fill();
     context.stroke();
-    context.fillStyle = '#e5f4ff';
+    context.fillStyle = '#173761';
     context.fillText(label, x, y);
 }
 
@@ -191,7 +191,7 @@ export function createGraphView(canvas, empty, onFocus = () => {}) {
             } else {
                 if (background && !background.has(index)) return;
                 context.globalAlpha = active || cycle.size ? (template ? .5 : .08) : links.length > 150 ? .16 : links.length > 12 ? .32 : .8;
-                const label = drawLink(context, link, link.compared ? '#ffca87' : colors.edge, link.compared, showBaseRates);
+                const label = drawLink(context, link, link.compared ? '#cf643e' : colors.edge, link.compared, showBaseRates);
                 if (label) baseLabels.push(label);
             }
         });
@@ -217,11 +217,11 @@ export function createGraphView(canvas, empty, onFocus = () => {}) {
             const profitable = profitableNodes.has(index);
             const hub = degree[index] >= 7;
             context.globalAlpha = active && !selected && !related && !profitable ? .34 : 1;
-            context.strokeStyle = profitable ? colors.profit : selected || index === hover ? '#ccffff' : colors.border;
-            context.fillStyle = selected ? '#236170' : hub ? '#194c65' : colors.node;
+            context.strokeStyle = profitable ? colors.profit : selected || index === hover ? '#355fbd' : colors.border;
+            context.fillStyle = selected ? '#2153c9' : hub ? '#c7ddff' : colors.node;
             context.lineWidth = selected || profitable ? 2.7 : 1.35;
             if (selected || index === hover) {
-                context.shadowColor = '#6ae5df7c';
+                context.shadowColor = '#769bea7c';
                 context.shadowBlur = selected ? 23 : 12;
             }
             context.beginPath();

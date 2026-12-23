@@ -292,14 +292,14 @@ function traceView(r, k) {
       svg +=
         '<rect x="' +
         (x - 55) +
-        '" y="1" width="110" height="302" rx="14" fill="#65f5d110" stroke="#65f5d14d"/>';
-    svg += txt(x, 23, '第 ' + i + ' 层', 14, i === k ? '#78fad0' : '#aac1d6');
+        '" y="1" width="110" height="302" rx="14" fill="#4785ee10" stroke="#4785ee4d"/>';
+    svg += txt(x, 23, '第 ' + i + ' 层', 14, i === k ? '#194acc' : '#455e88');
     if (i === end) continue;
     for (let e of g.edges) {
       if (!ns.includes(e.a) || !ns.includes(e.b)) continue;
       let on = i < k && r.rows[i + 1].get(e.b)?.e === e,
         win = on && k === g.k && r.path[i] === e,
-        col = win ? '#54f6bc' : on ? '#66cafa' : '#7298b33b';
+        col = win ? '#009370' : on ? '#4576de' : '#6485b93b';
       let y = Y(e.a),
         z = Y(e.b);
       svg +=
@@ -330,8 +330,8 @@ function traceView(r, k) {
     for (let n of ns) {
       let cell = i <= k ? r.rows[i].get(n) : null,
         win = k === g.k && names[i] === n && r.path.length,
-        col = win ? '#59f3c6' : cell ? '#9ddaff' : '#193647',
-        ink = cell ? '#102d40' : '#87a4b4';
+        col = win ? '#8ce6ca' : cell ? '#bbd6ff' : '#f8fbff',
+        ink = cell ? '#102f60' : '#516a91';
       let text = cell ? stateText(cell) : '';
       svg +=
         '<g transform="translate(' +
@@ -340,7 +340,7 @@ function traceView(r, k) {
         Y(n) +
         ')"><rect x="-44" y="-22" width="88" height="44" rx="10" fill="' +
         col +
-        '" stroke="#adfff633"/>' +
+        '" stroke="#4e7fc733"/>' +
         txt(0, cell ? -2 : 5, n, 14, ink, 650) +
         (cell ? txt(0, 15, text, Math.min(12, 123 / text.length), ink) : '') +
         '</g>';
@@ -352,7 +352,7 @@ function traceView(r, k) {
       322,
       (g.nodes.length > 5 || g.k >= cols ? '局部视图 · ' : '') + '每向右一层，完成一次兑换',
       13,
-      '#acc5d5',
+      '#435d82',
     ) +
     '</svg>'
   );

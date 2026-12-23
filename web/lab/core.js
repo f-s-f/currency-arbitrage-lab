@@ -255,8 +255,9 @@ function paint() {
     '导出全部</button></div></div>';
   result = page === 4 ? solve() : selected || nativeResult;
   if (!readError && !nativeResult.error) saveLocal();
+  document.body.dataset.page = page;
   $('main').innerHTML =
-    title +
+    (page ? title : '') +
     [dashboard, radar, manage, historyView, lesson][page]() +
     '<div class="between foot"><span>B13　套汇问题　 /　 数据结构课程设计</span><span>教学模拟数据　 ·　 ' +
     (stored ? '已保存在本机' : '请导出备份') +
@@ -270,6 +271,7 @@ function paint() {
     $('params').oninput = dirty;
     $('params').onchange = dirty;
     syncParams();
+    fitRoute();
   }
 }
 function changeScene(n) {

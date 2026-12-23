@@ -401,7 +401,7 @@ async function init() {
           method: 'dag',
           start: start || data.nodes[0],
           all: !start,
-          amt: 100,
+          amt: i === 0 ? 1 : 100,
           k: preset?.[2] || data.nodes.length,
           fee: preset?.[3] || 0,
           embedded: !!lib.simulationFor(key)?.states,
@@ -411,7 +411,7 @@ async function init() {
     examples.splice(0, examples.length, ...list.filter(Boolean));
     g = copy(examples[0]);
     document.querySelector('.classicEntry').innerHTML = I('data') + '数据源';
-    $('theme').innerHTML = I('sun');
+    $('theme').innerHTML = I('moon');
     $('help').innerHTML = I('help');
     restoreLocal();
     const query = new URLSearchParams(location.search),

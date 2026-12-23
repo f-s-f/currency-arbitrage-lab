@@ -1,8 +1,8 @@
-# 汇环实验室 · 套汇问题
+# 汇环实验室 · 套汇问题 · 柔蓝版
 
 从 1 美元出发，经过英镑和法郎再换回美元，能拿回多少钱？用分层有向无环图求解限步兑换路径，逐笔观察汇率、手续费和兑换次数怎样影响收益。
 
-[下载 Windows x64 便携版](https://github.com/f-s-f/currency-arbitrage-lab/archive/refs/heads/main.zip) · [查看手续费演示视频](./手续费对照演示.mp4) · [原题数据](./data/profitable.txt)
+[下载柔蓝版 Windows x64 便携版](https://github.com/f-s-f/currency-arbitrage-lab/archive/refs/heads/main.zip) · [查看手续费演示视频](./手续费对照演示.mp4) · [原题数据](./data/profitable.txt)
 
 ![汇环实验室工作台](images/workbench.png)
 
@@ -10,7 +10,7 @@
 
 1. 下载上方 ZIP 并完整解压到较短的路径，例如 `D:\Lab`。
 2. 打开 `downloads`，双击 **Join.cmd**。脚本会合并 10 个分卷，校验 SHA-256 并解压到 `Portable`。无需另装 Node.js 或编译器。
-3. 在弹出的「套汇工作台」文件夹中双击 **启动套汇工作台.cmd**（或 `start.cmd`）。以后直接从这里启动。
+3. 在弹出的「汇环实验室-柔蓝版」文件夹中双击 **启动套汇工作台.cmd**（或 `start.cmd`）。以后直接从这里启动。
 
 保持终端打开，浏览器会进入本机工作台。也可以双击 **命令行模式.cmd**。
 
@@ -21,7 +21,7 @@ npm run build
 npm start
 ```
 
-访问终端显示的本机网址，默认是 `http://127.0.0.1:4173`。运行 `npm run test:all` 可执行自动测试。
+访问终端显示的本机网址，默认是 `http://127.0.0.1:4286`。运行 `npm run test:all` 可执行自动测试。
 
 ## 复现原题
 

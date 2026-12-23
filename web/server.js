@@ -8,7 +8,7 @@ import { createNativeEngine } from './native-engine.js';
 import { samples, samplePath } from './samples.js';
 import { maxDraftBytes } from './draft.js';
 
-const port = Number(process.env.PORT ?? 4173);
+const port = Number(process.env.PORT ?? 4286);
 if (!Number.isInteger(port) || port < 0 || port > 65535) {
     console.error('PORT 应为 0 至 65535 的整数。');
     process.exit(1);
@@ -18,9 +18,11 @@ const engineName = process.platform === 'win32' ? 'arbitrage_web.exe' : 'arbitra
 const enginePaths = ['build/', 'build/Release/', 'build/Debug/'].map(folder =>
     fileURLToPath(new URL(folder + engineName, project)),
 );
-const labModules = ['examples','core','graph','dashboard','management','algorithm','storage','experience','movie','integration','datasets','network','archive'];
+const labModules = ['examples','core','graph','dashboard','management','algorithm','storage','experience','movie','integration','datasets','network','archive','flags','soft'];
 const files = new Map([
     ['/lab', ['web/lab/page.html', 'text/html; charset=utf-8']],
+    ['/soft.css', ['web/lab/soft.css', 'text/css; charset=utf-8']],
+    ['/atlas.svg', ['web/lab/atlas.svg', 'image/svg+xml']],
     ['/lab.css', ['web/lab/modern.css', 'text/css; charset=utf-8']],
     ['/', ['web/index.html', 'text/html; charset=utf-8']],
     ['/style.css', ['web/style.css', 'text/css; charset=utf-8']],
